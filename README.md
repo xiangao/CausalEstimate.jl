@@ -95,7 +95,35 @@ as the adjustment set, then dispatches to the chosen estimator.
 
 ## Features
 
-### Estimands
+### What is implemented
+
+The types below are all exported, but only the combinations marked below have an
+estimator behind them. Any other combination raises an error telling you the
+route has not been migrated. Read this table, not the type lists, when deciding
+what the package can do today.
+
+| Estimand | Identification | Estimator | Status |
+|---|---|---|---|
+| `ATE` | `Unconfounded` | `AIPW` | implemented |
+| `ATE` | `Unconfounded` | `TMLE` | implemented |
+| `ATT` | `Unconfounded` | `AIPW` | implemented |
+| `ATE`, `ATT` | `GraphID` (backdoor route) | `AIPW`, `TMLE` | implemented, needs `CausalGraphs.jl` loaded |
+| `ATT` | `Unconfounded` | `TMLE` | **not implemented** |
+| `LATE` | `InstrumentalVariables` | any | **not implemented** |
+| `EffectCurve` | any | any | **not implemented** |
+| `IncrementalPS` | any | any | **not implemented** |
+| any | any | `Plugin` | **not implemented** |
+| any | any | `ANIPW` | **not implemented** |
+
+`GraphID` identification requires `CausalGraphs.jl`; loading only
+`CausalEstimate` and asking for it raises an error that says so.
+
+### Exported types
+
+These are the names the package exports. Exporting a type is not a claim that
+every route through it is implemented; see the table above.
+
+#### Estimands
 
 | Type | Description |
 |------|-------------|
@@ -105,7 +133,7 @@ as the adjustment set, then dispatches to the chosen estimator.
 | `EffectCurve` | Effect curve over a treatment grid |
 | `IncrementalPS` | Incremental propensity score intervention |
 
-### Identification
+#### Identification
 
 | Type | Description |
 |------|-------------|
@@ -113,7 +141,7 @@ as the adjustment set, then dispatches to the chosen estimator.
 | `GraphID` | Graph-implied backdoor adjustment via `CausalGraphs.jl` |
 | `InstrumentalVariables` | IV identification layer |
 
-### Estimators
+#### Estimators
 
 | Type | Description |
 |------|-------------|
