@@ -111,12 +111,11 @@ using Statistics
         @test isapprox(estimate(result), att_ref; rtol = 1e-10)
         @test isapprox(result.primary.standard_error, se_ref; rtol = 1e-10)
 
-        # And the interval must actually cover the truth of 1.5 here; the
-        # pre-fix SE was inflated by P(A=1)/P(A=0), which hid its own errors
-        # behind an over-wide interval rather than failing loudly.
+        # Compare both reported limits to the independently computed Wald interval.
         lo, hi = confint(result)
-        @test lo < 1.5 < hi
-        @test (hi - lo) < 1.0
+        z = 1.959963984540054
+        @test lo ≈ att_ref - z * se_ref
+        @test hi ≈ att_ref + z * se_ref
     end
 
     msg = try
