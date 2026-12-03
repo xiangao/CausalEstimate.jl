@@ -135,3 +135,18 @@ using Statistics
     end
     @test occursin("requires CausalGraphs.jl", graph_msg)
 end
+
+using CausalEstimate
+@testset "Requested confidence level" begin
+    a=CausalEstimate._effect_estimate(:ATE,1.0,[-1.0,1.0])
+    @test confint(a;level=.5)[2] < confint(a)[2] < confint(a;level=.99)[2]
+end
+
+@testset "Stored confidence level" begin
+    fit = CausalEstimate._effect_estimate(:ATE,1.0,[-1.0,1.0];level=0.8)
+    @test confint(fit) == confint(fit;level=0.8)
+    @test confint(fit;level=0.95)[2] > confint(fit)[2]
+    summary = EffectEstimate(:ATE, 1.0, nothing, 0.0, 2.0, nothing)
+    @test confint(summary;level=0.95) == (0.0,2.0)
+    @test_throws ErrorException confint(summary;level=0.8)
+end

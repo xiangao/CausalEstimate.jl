@@ -13,21 +13,21 @@ end
 
 pvalue(x::CausalEstimateResult) = pvalue(x.primary)
 
-function confint(x::EffectEstimate; level::Float64 = 0.95)
-    if x.lower_ci !== nothing && x.upper_ci !== nothing
+function confint(x::EffectEstimate; level::Union{Nothing,Float64} = nothing)
+    if (level === nothing || level == x.ci_level) && x.lower_ci !== nothing && x.upper_ci !== nothing
         return (x.lower_ci, x.upper_ci)
     end
 
     if x.standard_error !== nothing
-        z = _z_score(level)
+        z = _z_score(something(level, 0.95))
         half_width = z * x.standard_error
         return (x.value - half_width, x.value + half_width)
     end
 
-    error("Confidence interval unavailable; provide CI bounds or a standard error.")
+    error("Confidence interval unavailable at the requested level without a standard error.")
 end
 
-confint(x::CausalEstimateResult; level::Float64 = 0.95) = confint(x.primary; level = level)
+confint(x::CausalEstimateResult; level::Union{Nothing,Float64} = nothing) = confint(x.primary; level = level)
 
 function Base.show(io::IO, x::EffectEstimate)
     print(io, string(x.label), ": ", x.value)

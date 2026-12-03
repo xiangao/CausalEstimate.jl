@@ -11,6 +11,7 @@ function _effect_estimate(label::Symbol, value::Real, ic::AbstractVector{<:Real}
         lower_ci = Float64(value - z * se),
         upper_ci = Float64(value + z * se),
         influence_curve = Float64.(ic),
+        ci_level = level,
     )
 end
 

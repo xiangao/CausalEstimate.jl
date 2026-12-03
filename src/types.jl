@@ -94,7 +94,11 @@ Base.@kwdef struct EffectEstimate
     lower_ci::Union{Nothing, Float64} = nothing
     upper_ci::Union{Nothing, Float64} = nothing
     influence_curve::Union{Nothing, Vector{Float64}} = nothing
+    ci_level::Float64 = 0.95
 end
+
+# Existing positional construction used the default 95% interval.
+EffectEstimate(label, value, se, lo, hi, ic) = EffectEstimate(label, value, se, lo, hi, ic, 0.95)
 
 Base.@kwdef struct CausalEstimateResult
     estimand::Estimand
