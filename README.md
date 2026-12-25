@@ -1,14 +1,8 @@
 # CausalEstimate.jl
 
-`CausalEstimate.jl` is the wrapper I use when I want the estimand to be
-separate from the estimator. The package currently connects the
-nonparametric estimators in `NPCausal.jl` with targeted-learning estimators
-from `TMLE.jl`.
+Suppose we want the average treatment effect. Do we have to decide now how we’ll estimate it? In `CausalEstimate.jl` we can specify the estimand first. I use the same wrapper for the nonparametric estimators in `NPCausal.jl` and the targeted learning estimators in `TMLE.jl`.
 
-The workflow is deliberately plain: define the causal question, choose TMLE or
-AIPW, and call `estimate`. Cross-fitting and the standard-error calculation
-are handled inside the estimator, but the object returned by the call still
-keeps the pieces visible.
+Having specified the effect, we can try TMLE and then AIPW. Each time we call `estimate` we get back the intermediate results too. We can see how we got the standard error even though the estimator does the cross-fitting and computes the standard error for us.
 
 ## Install
 

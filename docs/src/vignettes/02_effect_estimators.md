@@ -36,8 +36,8 @@ psi_att = ATT(outcome = :Y, treatment = :A, confounders = [:w1, :w2])
 r(x) = round(x, sigdigits = 4)
 ```
 
-We work with a two-confounder data-generating process. The true ATE is **2.0**
-and the true ATT is **1.25**.
+We’ll generate the data ourselves with two confounders. We set the ATE to **2.0**. If we
+average over the treated only, the effect is **1.25**.
 
 ```@example ce_estimators
 using CausalEstimate, DataFrames, Random
@@ -61,10 +61,10 @@ first(df_cont, 5)
 
 ## TMLE for ATE
 
-**Targeted Maximum Likelihood Estimation** fits nuisance parameters (outcome
-regression and propensity score) and then applies a one-dimensional targeting
-step that solves the efficient score equation. This targeting step improves
-finite-sample behavior relative to a naive plug-in estimator.
+Suppose we fit the outcome regression and the propensity score. We could just plug in the
+fitted values. With **targeted maximum likelihood estimation** we take one more step. We
+estimate one parameter so as to solve the efficient score equation. This can improve on the
+simple plug-in estimate in finite samples.
 
 ```@example ce_estimators
 tmle_result = estimate(psi_ate, TMLE(crossfit = 2), df_cont)
@@ -81,10 +81,9 @@ useful for diagnosing how much the targeting step moved the estimate.
 
 ## AIPW for ATE
 
-**Augmented Inverse Probability Weighting** (also known as the doubly robust
-one-step estimator) corrects the plug-in estimator with an influence-function
-term. It is consistent if either the outcome model or the propensity model is
-correctly specified.
+With **augmented inverse probability weighting** we add an influence function correction to
+the plug-in estimate. We also call this the doubly robust one-step estimator. We get
+consistency if we specify either the outcome regression or the propensity score correctly.
 
 ```@example ce_estimators
 aipw_result = estimate(psi_ate, AIPW(crossfit = 2), df_cont)
@@ -135,10 +134,10 @@ that is, what their outcome would have been under control.
 | Simpler implementation | — | ✓ |
 | Access to intermediate estimates | via `:onestep` | via `:treated`, `:control` |
 
-In most settings the two estimators give similar results. TMLE is preferred
-when the outcome is bounded (binary or in [0,1]) or when you want the
-additional finite-sample guarantee from the targeting step. AIPW is a natural
-first choice for continuous unbounded outcomes.
+I usually get about the same answer either way. Say the outcome is zero or one. Why might I
+prefer TMLE? I can keep the fitted means between zero and one and satisfy the score equation
+in this sample. I would also use it for other outcomes in [0,1]. For a continuous outcome
+with no bounds I would try AIPW first.
 
 ## Result Object
 
